@@ -347,8 +347,8 @@ def test_criar_nova_senha_success(rf, monkeypatch):
     assert user.check_password("novasenha")
 
 
-def test_criar_nova_senha_mascara_token_no_log(rf, monkeypatch, caplog):
-    """Verifica que o token de recuperação não aparece inteiro no log."""
+def test_criar_nova_senha_mascara_uid_token_no_log(rf, monkeypatch, caplog):
+    """Verifica que uid e token de recuperação não aparecem inteiros no log."""
     monkeypatch.setattr(logging.getLogger("usuarios"), "propagate", True)
     user = User.objects.create_user(username="123", password="senha-antiga")
     uid = urlsafe_base64_encode(force_bytes(user.pk))
@@ -360,6 +360,8 @@ def test_criar_nova_senha_mascara_token_no_log(rf, monkeypatch, caplog):
     )
     with caplog.at_level(logging.INFO, logger="usuarios.api.views"):
         CriarNovaSenhaView.as_view()(request)
+    assert f"uid={uid} " not in caplog.text
+    assert f"uid={uid[0]}*** " in caplog.text
     assert token not in caplog.text
     assert "token=c***" in caplog.text
 
