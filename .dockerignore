@@ -33,6 +33,7 @@ coverage.xml
 
 # Virtual environments
 .env
+.env.*
 .venv
 env/
 venv/
@@ -82,4 +83,8 @@ htmlcov/
 
 # Temporary files
 *.tmp
-*.temp 
+*.temp
+
+# AI tools
+.claude/
+.superpowers/

@@ -236,7 +236,7 @@ OPERACOES_NOVA_SENHA = {
             {
                 "Nova senha": {
                     "uid": "MQ",
-                    "token": "dgb2sq-453303acf89407f9a3557a6a6c1e5506",
+                    "token": "abc123-exemplo",
                     "nova_senha": NOVA_SENHA_EXEMPLO,
                 }
             }

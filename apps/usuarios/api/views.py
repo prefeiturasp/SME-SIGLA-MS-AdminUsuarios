@@ -303,7 +303,8 @@ class AlterarSenhaView(APIView):
         except SmeIntegracaoException as e:
             logger.exception(f"Falha ao redefinir senha no SME Integração: {e}")
             return Response(
-                {"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST
+                {"detail": "Não foi possível redefinir a senha."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         user.set_password(nova_senha)
         UserRepository.salvar(user, campos_atualizacao=["password"])
@@ -326,9 +327,7 @@ class BuscarUsuarioEolView(APIView):
         serializer = BuscarUsuarioEolSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         rf = serializer.validated_data["rf"]
-        logger.info(
-            f"Consultando dados do usuário no EOL | rf={rf}"
-        )
+        logger.info("Consultando dados do usuário no EOL")
         if UserRepository.existe_por_username(rf):
             logger.info("Usuário já cadastrado no SIGLA")
             return Response(
@@ -338,13 +337,13 @@ class BuscarUsuarioEolView(APIView):
         try:
             info = SmeIntegracaoService.informacao_usuario(rf)
         except SmeIntegracaoException as exc:
-            logger.exception(f"Falha ao consultar EOL | rf={rf} | erro={str(exc)}") # noqa: E501
+            logger.exception(f"Falha ao consultar EOL | erro={str(exc)}")
             return Response(
                 {"detail": "Usuário não encontrado no EOL."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as exc:
-            logger.exception(f"Falha ao consultar EOL para RF: {rf} | erro={str(exc)}") # noqa: E501
+            logger.exception(f"Falha ao consultar EOL | erro={str(exc)}")
             return Response(
                 {"detail": "Falha ao consultar o EOL."},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -378,10 +377,7 @@ class CriarUsuarioView(APIView):
         username = serializer.validated_data["username"]
         email = serializer.validated_data["email"]
         nome = serializer.validated_data["nome"]
-        logger.info(
-            f"Cadastrando novo usuário | username={username} | "
-            f"email={email} | nome={nome}"
-        )
+        logger.info("Cadastrando novo usuário no SIGLA")
         if UserRepository.existe_por_username(username):
             logger.info("Nome de usuário já está cadastrado")
             return Response(
@@ -424,15 +420,14 @@ class AlterarEmailView(APIView):
         serializer.is_valid(raise_exception=True)
         user = request.user
         novo_email = serializer.validated_data["novo_email"]
-        logger.info(
-            f"Alterando e-mail | rf={user.username} | novo_email={novo_email}"
-        )
+        logger.info("Alterando e-mail do usuário | user_id=%s", user.id)
         try:
             SmeIntegracaoService.alterar_email(user.username, novo_email)
         except SmeIntegracaoException as e:
             logger.exception(f"Falha ao alterar email no SME Integração: {e}")
             return Response(
-                {"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST
+                {"detail": "Não foi possível alterar o e-mail."},
+                status=status.HTTP_400_BAD_REQUEST,
             )
         user.email = novo_email
         UserRepository.salvar(user, campos_atualizacao=["email"])
