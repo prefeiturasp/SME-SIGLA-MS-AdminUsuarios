@@ -337,7 +337,8 @@ class UsuariosComGruposView(APIView):
                         f"Falha ao alterar email no SME Integração: {e}"
                     )
                     return Response(
-                        {"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST
+                        {"detail": "Não foi possível alterar o e-mail."},
+                        status=status.HTTP_400_BAD_REQUEST,
                     )
             user.email = novo_email
         if "is_active" in data:
