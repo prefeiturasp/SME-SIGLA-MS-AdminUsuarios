@@ -523,7 +523,7 @@ def test_alterar_senha_sme_exception(rf, monkeypatch):
     request.user = user
     response = AlterarSenhaView.as_view()(request)
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "senha fraca" in response.data["detail"]
+    assert "Não foi possível redefinir a senha." in response.data["detail"]
 
 
 def test_alterar_senha_success(rf, monkeypatch):
@@ -682,7 +682,7 @@ def test_alterar_email_sme_exception(rf, monkeypatch):
     request.user = user
     response = AlterarEmailView.as_view()(request)
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "email invalido" in response.data["detail"]
+    assert "Não foi possível alterar o e-mail." in response.data["detail"]
     user.refresh_from_db()
     assert user.email == "meu@x.com"
 
