@@ -14,10 +14,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 sys.path.insert(0, os.path.join(BASE_DIR, "apps"))
 
-SECRET_KEY = os.environ.get(
-    "SECRET_KEY", "django-insecure-your-secret-key-here"
-)
-DEBUG = os.environ.get("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 # ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 ALLOWED_HOSTS = [
     "localhost",
@@ -97,7 +95,7 @@ else:
             "ENGINE": DB_ENGINE,
             "NAME": os.environ.get("DB_NAME", "db_sigla"),
             "USER": os.environ.get("DB_USER", "postgres"),
-            "PASSWORD": os.environ.get("DB_PASSWORD", "postgres"),
+            "PASSWORD": os.environ["DB_PASSWORD"],
             "HOST": os.environ.get("DB_HOST", "localhost"),
             "PORT": os.environ.get("DB_PORT", "5432"),
         }
@@ -157,7 +155,7 @@ REST_FRAMEWORK = {
 }
 
 # CORS settings
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 
 LOGGING = {
@@ -220,14 +218,35 @@ ELASTIC_APM = {
     "SERVER_URL": os.environ.get(
         "ELASTIC_APM_SERVER_URL", "http://localhost:8200"
     ),
-    "SERVER_TIMEOUT": os.environ.get("ELASTIC_APM_SERVER_TIMEOUT", "35s"),
+    "SERVER_TIMEOUT": os.environ.get("ELASTIC_APM_SERVER_TIMEOUT", "1s"),
     "ENVIRONMENT": os.environ.get(
         "ELASTIC_APM_ENVIRONMENT", AMBIENTE_APLICACAO
     ),
     "ENABLED": os.environ.get("ELASTIC_APM_ENABLED", "0") == "1",
-    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "all"),
-    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "1")
+    "CAPTURE_BODY": os.environ.get("ELASTIC_APM_CAPTURE_BODY", "off"),
+    "CAPTURE_HEADERS": os.environ.get("ELASTIC_APM_CAPTURE_HEADERS", "0")
     == "1",
+    "SANITIZE_FIELD_NAMES": [
+        "password",
+        "passwd",
+        "senha",
+        "nova_senha",
+        "senha_atual",
+        "confirmacao*",
+        "secret",
+        "token",
+        "api_key",
+        "apikey",
+        "authorization",
+        "cookie",
+        "set-cookie",
+        "x-api-key",
+        "cpf",
+        "email",
+        "telefone",
+        "celular",
+        "rg",
+    ],
     "TRANSACTION_SAMPLE_RATE": float(
         os.environ.get("ELASTIC_APM_TRANSACTION_SAMPLE_RATE", "0.3")
     ),
@@ -247,7 +266,7 @@ ELASTIC_APM = {
     "LOG_ECS_REFORMATTING": os.environ.get(
         "ELASTIC_APM_LOG_ECS_REFORMATTING", "off"
     ),
-    'RECORDING': True,
+    'RECORDING': False,
     'TRANSACTIONS_ROOT_UNNAMED': True,
     'CAPTURE_ERRORS': True,
     'CAPTURE_PERFORMANCE': True,
@@ -256,7 +275,6 @@ ELASTIC_APM = {
     'CAPTURE_TRANSACTION_STACKTRACES': True,
     'CAPTURE_TRANSACTION_STACKTRACES_LIMIT': 10,
 }
-
 SPECTACULAR_SETTINGS = {
     "TITLE": "Admin Usuarios Sigla API",
     "DESCRIPTION": "API para o sistema de administração de usuários de sigla",
@@ -278,7 +296,7 @@ CORESSO_API_TOKEN = os.environ.get("CORESSO_API_TOKEN", "")
 CORESSO_API_URL = os.environ.get("CORESSO_API_URL", "")
 SME_INTEGRACAO_URL = os.environ.get("SME_INTEGRACAO_URL", "")
 SME_INTEGRACAO_TOKEN = os.environ.get("SME_INTEGRACAO_TOKEN", "")
-API_KEY = os.environ.get("API_KEY", "api-key-admin-usuarios")
+API_KEY = os.environ.get("API_KEY", "")
 API_KEY_HEADER = os.environ.get("API_KEY_HEADER", "X-API-Key")
 
 # E-mail
@@ -315,7 +333,12 @@ CSRF_TRUSTED_ORIGINS = [
     "https://hom-sigla.sme.prefeitura.sp.gov.br",
 ]
 
-CORS_ALLOWED_ORIGINS = [
-    "https://qa-sigla.sme.prefeitura.sp.gov.br",
-    "https://hom-sigla.sme.prefeitura.sp.gov.br",
-]
+_cors_env = os.environ.get("CORS_ALLOWED_ORIGINS", "")
+CORS_ALLOWED_ORIGINS = (
+    [o.strip() for o in _cors_env.split(",") if o.strip()]
+    if _cors_env.strip()
+    else [
+        "https://qa-sigla.sme.prefeitura.sp.gov.br",
+        "https://hom-sigla.sme.prefeitura.sp.gov.br",
+    ]
+)

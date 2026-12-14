@@ -368,5 +368,5 @@ def test_patch_email_sme_falha_retorna_400_e_nao_salva(rf, monkeypatch):
     response = UsuariosComGruposView.as_view()(request)
     user.refresh_from_db()
     assert response.status_code == status.HTTP_400_BAD_REQUEST
-    assert "email recusado" in response.data["detail"]
+    assert "Não foi possível alterar o e-mail." in response.data["detail"]
     assert user.email == "old@x.com"

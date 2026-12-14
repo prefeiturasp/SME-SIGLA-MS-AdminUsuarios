@@ -295,3 +295,21 @@ pids
 .yarn/install-state.gz
 .pnp.*
 .pre-commit-cache/
+
+# Segurança / segredos
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+service-account*.json
+*.sql
+*.dump
+*.rdb
+.claude/settings.local.json
+CLAUDE.local.md
